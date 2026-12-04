@@ -52,10 +52,18 @@ def cast_frame(d):
     return d, bad
 
 
+def _unquote(x):
+    # Bỏ ngoặc kép kiểu CSV:  "a ""b"""  ->  a "b"
+    # (strip('"') cũ xoá luôn dấu " thật ở cuối tiêu đề, ví dụ ra  a "b  thay vì  a "b")
+    if len(x) >= 2 and x[0] == '"' and x[-1] == '"':
+        return x[1:-1].replace('""', '"')
+    return x.replace('""', '"').strip('"')                   # trường hợp khác: giữ nguyên cách xử lý cũ
+
+
 def clean_quotes(s):
     s = s.astype(str)
     if s.str.contains('"', regex=False).any():
-        s = s.str.replace('""', '"', regex=False).str.strip('"')
+        s = s.map(_unquote)
     return s
 
 
